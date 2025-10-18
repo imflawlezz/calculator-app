@@ -15,7 +15,7 @@ const Calculator= () => {
             <div className="w-full max-w-md">
 
                 <div className="flex items-center justify-between mb-6">
-                    <span className="text-xl font-light text-white tracking-tight">Calculator App by <Link href="https://github.com" className="italic font-light text-purple-300">imflawlezz</Link></span>
+                    <span className="text-xl font-light text-white tracking-tight">Calculator App by <Link href="https://github.com/imflawlezz" className="italic font-light text-purple-300">imflawlezz</Link></span>
                     <button
                         onClick={() => calc.setAdvanced(!calc.advanced)}
                         className={`p-2 rounded-lg transition-all ${
