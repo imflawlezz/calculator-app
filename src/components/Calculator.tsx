@@ -1,198 +1,74 @@
-import React, { useState, useEffect } from 'react';
-import { Display } from './Display';
-import { NumericGrid } from './NumericGrid';
-import { StandardButtons } from './StandardButtons';
-import { AdvancedPanel } from './AdvancedPanel';
-import { performCalculation, calculateAdvanced } from '@/utils/calculations';
+'use client';
+import React from 'react';
+import Button from './Button';
+import Display from './Display';
+import ModeToggle from './ModeToggle';
+import { useCalculator } from '@/hooks/useCalculator';
+import { Pi } from 'lucide-react';
+import Link from "next/link";
 
-interface CalculatorState {
-    display: string;
-    previousValue: string;
-    operator: string | null;
-    waitingForNewValue: boolean;
-}
-
-export const Calculator: React.FC = () => {
-    const [state, setState] = useState<CalculatorState>({
-        display: '0',
-        previousValue: '',
-        operator: null,
-        waitingForNewValue: false,
-    });
-
-    const [advancedOpen, setAdvancedOpen] = useState(false);
-
-    const handleNumberClick = (num: string) => {
-        setState((prev) => ({
-            ...prev,
-            display:
-                prev.waitingForNewValue || prev.display === '0'
-                    ? num
-                    : prev.display + num,
-            waitingForNewValue: false,
-        }));
-    };
-
-    const handleDecimal = () => {
-        setState((prev) => {
-            if (prev.waitingForNewValue) {
-                return { ...prev, display: '0.', waitingForNewValue: false };
-            }
-            return prev.display.includes('.')
-                ? prev
-                : { ...prev, display: prev.display + '.' };
-        });
-    };
-
-    const handleOperator = (newOperator: string) => {
-        const currentValue = parseFloat(state.display);
-
-        if (state.operator && !state.waitingForNewValue) {
-            const result = performCalculation(
-                parseFloat(state.previousValue),
-                currentValue,
-                state.operator
-            );
-            setState({
-                display: result.toString(),
-                previousValue: result.toString(),
-                operator: newOperator,
-                waitingForNewValue: true,
-            });
-        } else {
-            setState({
-                display: state.display,
-                previousValue: state.display,
-                operator: newOperator,
-                waitingForNewValue: true,
-            });
-        }
-    };
-
-    const handlePercent = () => {
-        const current = parseFloat(state.display);
-        const result = current / 100;
-        setState((prev) => ({
-            ...prev,
-            display: result.toString(),
-        }));
-    };
-
-    const handleEquals = () => {
-        if (!state.operator || state.waitingForNewValue) return;
-
-        const result = performCalculation(
-            parseFloat(state.previousValue),
-            parseFloat(state.display),
-            state.operator
-        );
-
-        setState({
-            display: result.toString(),
-            previousValue: '',
-            operator: null,
-            waitingForNewValue: true,
-        });
-    };
-
-    const handleClear = () => {
-        setState({
-            display: '0',
-            previousValue: '',
-            operator: null,
-            waitingForNewValue: false,
-        });
-    };
-
-    const handleDelete = () => {
-        setState((prev) => ({
-            ...prev,
-            display:
-                prev.display.length <= 1 ? '0' : prev.display.slice(0, -1),
-        }));
-    };
-
-    const handleAdvanced = (func: string) => {
-        const currentValue = parseFloat(state.display);
-        const result = calculateAdvanced(func, currentValue);
-        setState((prev) => ({
-            ...prev,
-            display: result,
-            waitingForNewValue: true,
-        }));
-    };
-
-    // Keyboard support
-    useEffect(() => {
-        const handleKeyPress = (e: KeyboardEvent) => {
-            const key = e.key;
-
-            if (/^\d$/.test(key)) {
-                handleNumberClick(key);
-            } else if (key === '.') {
-                e.preventDefault();
-                handleDecimal();
-            } else if (key === '+' || key === '-') {
-                e.preventDefault();
-                handleOperator(key);
-            } else if (key === '*') {
-                e.preventDefault();
-                handleOperator('*');
-            } else if (key === '/' || key === ':') {
-                e.preventDefault();
-                handleOperator('/');
-            } else if (key === '%') {
-                e.preventDefault();
-                handlePercent();
-            } else if (key === 'Enter' || key === '=') {
-                e.preventDefault();
-                handleEquals();
-            } else if (key === 'Backspace') {
-                e.preventDefault();
-                handleDelete();
-            } else if (key.toLowerCase() === 'c') {
-                e.preventDefault();
-                handleClear();
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyPress);
-        return () => window.removeEventListener('keydown', handleKeyPress);
-    }, [state]);
+const Calculator= () => {
+    const calc = useCalculator();
 
     return (
-        <div className="w-full max-w-md mx-auto p-4 md:p-6">
-            <Display
-                value={state.display}
-                previousValue={state.previousValue}
-                operator={state.operator}
-            />
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+            <div className="w-full max-w-md">
 
-            <div className="flex flex-col-reverse md:flex-row gap-4 md:gap-6">
-                {/* Main calculator section */}
-                <div className="flex-1 flex flex-col gap-4">
-                    <NumericGrid
-                        onNumberClick={handleNumberClick}
-                        onOperatorClick={handleOperator}
-                        onDecimal={handleDecimal}
-                        onPercent={handlePercent}
-                    />
-                    <StandardButtons
-                        onClear={handleClear}
-                        onDelete={handleDelete}
-                        onEquals={handleEquals}
-                    />
+                <div className="flex items-center justify-between mb-6">
+                    <span className="text-xl font-light text-white tracking-tight">Calculator App by <Link href="https://github.com" className="italic font-light text-purple-300">imflawlezz</Link></span>
+                    <button
+                        onClick={() => calc.setAdvanced(!calc.advanced)}
+                        className={`p-2 rounded-lg transition-all ${
+                            calc.advanced ? 'bg-blue-500/20 text-blue-400' : 'bg-slate-700/50 text-slate-400 hover:bg-slate-600/50'
+                        }`}
+                        title="Toggle Advanced Mode"
+                    >
+                        <Pi/>
+                    </button>
                 </div>
 
-                {/* Advanced panel - side on desktop, top on mobile */}
-                <div className="w-full md:w-auto md:min-w-[180px]">
-                    <AdvancedPanel
-                        isOpen={advancedOpen}
-                        onToggle={() => setAdvancedOpen(!advancedOpen)}
-                        onAdvancedClick={handleAdvanced}
-                    />
+                <Display prevValue={calc.prevValue} operation={calc.operation} display={calc.display} />
+
+                {calc.advanced && <ModeToggle angleMode={calc.angleMode} setAngleMode={calc.setAngleMode} />}
+
+                <div className="grid grid-cols-4 gap-3 mb-4">
+                    <Button label="Clear" onClick={calc.handleClear} variant="danger" className="col-span-2" />
+                    <Button label="⌫" onClick={calc.handleBackspace} variant="util" />
+                    <Button label="%" onClick={() => calc.handleOperator('%')} variant="operator" />
+                    {[7, 8, 9].map((n) => <Button key={n} label={n.toString()} onClick={() => calc.handleDigit(n.toString())} />)}
+                    <Button label="÷" onClick={() => calc.handleOperator('÷')} variant="operator" />
+                    {[4, 5, 6].map((n) => <Button key={n} label={n.toString()} onClick={() => calc.handleDigit(n.toString())} />)}
+                    <Button label="×" onClick={() => calc.handleOperator('×')} variant="operator" />
+                    {[1, 2, 3].map((n) => <Button key={n} label={n.toString()} onClick={() => calc.handleDigit(n.toString())} />)}
+                    <Button label="-" onClick={() => calc.handleOperator('-')} variant="operator" />
+                    <Button label="0" onClick={() => calc.handleDigit('0')} className="col-span-2" />
+                    <Button label="." onClick={() => calc.handleDigit('.')} />
+                    <Button label="+" onClick={() => calc.handleOperator('+')} variant="operator" />
+                    <Button label="=" onClick={calc.handleEquals} variant="action" className="col-span-4" />
+
+                </div>
+
+                {calc.advanced && (
+                    <div className="grid grid-cols-4 gap-3 pb-4 border-t border-slate-700/50 pt-4">
+                        {['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', '1/x', '!', '+/-'].map((f) => (
+                            <Button
+                                key={f}
+                                label={f === 'sqrt' ? '√' : f}
+                                onClick={() => (f === '+/-' ? calc.handleToggleSign() : calc.handleFunction(f))}
+                                variant={f === '+/-' ? 'default' : 'function'}
+                            />
+                        ))}
+                        <Button label="π" onClick={() => calc.handleDigit(Math.PI.toString())} />
+                        <Button label="e" onClick={() => calc.handleDigit(Math.E.toString())} />
+                    </div>
+                )}
+
+                <div className="text-center text-slate-500 text-xs pt-2">
+                    Keyboard: 0–9, +, -, *, /, Enter, Backspace, Esc
                 </div>
             </div>
         </div>
     );
 };
+
+export default Calculator;

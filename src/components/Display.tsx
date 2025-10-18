@@ -1,24 +1,18 @@
 import React from 'react';
 
 interface DisplayProps {
-    value: string;
-    previousValue?: string;
-    operator?: string | null;
+    prevValue: string;
+    operation: string;
+    display: string;
 }
 
-export const Display: React.FC<DisplayProps> = ({
-                                                    value,
-                                                    previousValue,
-                                                    operator
-                                                }) => {
-    return (
-        <div className="w-full bg-gradient-to-br from-slate-800 to-slate-900 rounded-lg p-6 mb-6 shadow-2xl border border-slate-700">
-            <div className="text-sm text-slate-400 h-6 mb-2 font-medium">
-                {previousValue && operator ? `${previousValue} ${operator}` : '\u00A0'}
-            </div>
-            <div className="text-5xl md:text-6xl font-bold text-white break-words overflow-hidden text-right tracking-tight">
-                {value || '0'}
-            </div>
+const Display: React.FC<DisplayProps> = ({ prevValue, operation, display }) => (
+    <div className="bg-slate-800 rounded-2xl p-6 mb-6 shadow-2xl border border-slate-700/50">
+        <div className="text-right">
+            <p className="text-slate-400 text-sm h-5 min-h-[20px]">{operation ? `${prevValue} ${operation}` : ''}</p>
+            <p className="text-5xl font-light text-white break-words leading-tight">{display}</p>
         </div>
-    );
-};
+    </div>
+);
+
+export default Display;
