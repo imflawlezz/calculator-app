@@ -1,5 +1,5 @@
 ## Description
-A modern, responsive calculator built with **Next.js**, **TypeScript**, and **Tailwind CSS** as part of a university lab assignment.
+A simple, yet modern calculator built with **Next.js**, **TypeScript**, and **Tailwind CSS** as part of a university lab assignment.
 Includes both **basic** and **advanced** modes with keyboard support and a clean, minimal UI.
 
 ## How to run locally
