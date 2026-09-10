@@ -1,3 +1,5 @@
+> **Archived.** This project is no longer maintained and is kept for reference only.
+
 ## Description
 A simple, yet modern calculator built with **Next.js**, **TypeScript**, and **Tailwind CSS** as part of a university lab assignment.
 Includes both **basic** and **advanced** modes with keyboard support and a clean, minimal UI.
